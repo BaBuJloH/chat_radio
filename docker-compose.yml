@@ -1,0 +1,15 @@
+version: '5.1.0'
+
+services:
+  nats: 
+    image: nats:latest
+    container_name: nats
+    ports:
+      - "4222:4222" #клиентский порт
+      - "8222:8222" #HTTP мониторинг
+
+    command: >
+
+      -js
+
+    restart: unless-stoped
