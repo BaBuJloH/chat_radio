@@ -2,12 +2,15 @@ package main
 
 import (
 	"bufio"
+	"context"
 	"encoding/json"
 	"fmt"
 	"log"
 	"os"
 	"strings"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/fatih/color"
 	"github.com/google/uuid"
@@ -22,6 +25,8 @@ type Message struct {
 }
 
 func main() {
+
+	dbConnect()
 
 	nc, err := nats.Connect("nats://127.0.0.1:4222") // изменил url
 	if err != nil {
@@ -98,4 +103,20 @@ func main() {
 		}
 	}
 
+}
+
+func dbConnect() {
+	pool, err := pgxpool.New(context.Background(), "postgres://postgres:1234@localhost:5432/chat")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("Database connect successfuly!")
+	defer pool.Close()
+
+	row := pool.QueryRow(context.Background(), "SELECT COUNT(*) FROM users")
+	var count int
+	if err := row.Scan(&count); err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("Пользвателей в системе: ", count)
 }
