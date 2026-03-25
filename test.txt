@@ -3,3 +3,10 @@ sudo docker run --name nats --network nats --rm -p 4222:4222 -p 8222:8222 nats -
 sudo docker run --name postgres -e POSTGRES_PASSWORD=1234 -p 5432:5432 -d postgres
 
 sudo docker exec -it postgres psql -U postgres
+
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    email VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP DEFAULT NOW()
+);
